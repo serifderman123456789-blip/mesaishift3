@@ -38,7 +38,7 @@
 /* Declarative action dispatcher: no eval, Function(), or inline handlers. */
 (() => {
   'use strict';
-  const allowed = new Set('addExpense calcLeave calcNetGross calcNotice calcPayslip calcRaise calcSeverance calcSgk calcTax calcUnemp changeMonth changeTheme checkUpdate clearDay closeDayEdit closeMenu closeSettingsModal closeTool copyMail deleteExpense exportBackup filterTools goToday handleRegister importBackup onMonthChange onMonthSelect openDayEdit openMenu openSettingsModal openTool resetAllData saveActual saveDay saveEmploymentStart saveProfile saveWorkplace selectCat selectRate sendFeedback setLanguage showReleaseNotes skipRegistration spAskPerm spTestNotif spToggleLock spToggleNotif spUnlock spUsePin switchTab syncAbsenceSelection toggleIsg toggleSalaryMask toggleSideMenu toolNgMode toolNgPeriod toolRaiseMode toolSetYear uploadBgPhoto uploadProfilePhoto'.split(' '));
+  const allowed = new Set('addAdvance deleteAdvance syncAdvanceDate applyCalibration removeCalibration clearComparison closeSecureBackup runSecureBackup exportPlainBackup addExpense calcLeave calcNetGross calcNotice calcPayslip calcRaise calcSeverance calcSgk calcTax calcUnemp changeMonth changeTheme checkUpdate clearDay closeDayEdit closeMenu closeSettingsModal closeTool copyMail deleteExpense exportBackup filterTools goToday handleRegister importBackup onMonthChange onMonthSelect openDayEdit openMenu openSettingsModal openTool resetAllData saveActual saveDay saveEmploymentStart saveProfile saveWorkplace selectCat selectRate sendFeedback setLanguage showReleaseNotes skipRegistration spAskPerm spTestNotif spToggleLock spToggleNotif spUnlock spUsePin switchTab syncHourlyAbsenceInput syncAbsenceSelection toggleIsg toggleSalaryMask toggleSideMenu toolNgMode toolNgPeriod toolRaiseMode toolSetYear uploadBgPhoto uploadProfilePhoto'.split(' '));
   function split(source, separator) {
     const result=[];let text='',quote='',escaped=false;
     for(const c of source){
@@ -110,13 +110,22 @@
     if (boot && !window.__spReady) fail('Sayfa bir bölümünü yükleyemedi. İnternet bağlantını kontrol edip yeniden dene. Sorun sürerse dosyayı Chrome veya Safari ile aç.');
   }, 9000);
   window.addEventListener('error', function(ev){
-    if (ev && ev.target && ev.target.tagName === 'SCRIPT') fail('Uygulama dosyası yüklenemedi.');
+    if (!ev || !ev.target || ev.target.tagName !== 'SCRIPT') return;
+    // An optional update asset must never stop the core app during parsing.
+    if (ev.target.id === 'mesai-update-client') return;
+    var source = ev.target.getAttribute('src') || '';
+    window.__spErr.push('Dosya yüklenemedi: ' + source);
+    function checkCore(){
+      if (!window.__spReady) fail('Uygulamanın temel dosyası yüklenemedi: ' + source);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', checkCore, {once:true});
+    else checkCore();
   }, true);
 })();
 
 
 function spShowFail(reason){
-  if (document.getElementById('spFail')) return;
+  if (window.__spReady || document.getElementById('spFail')) return;
   var NL = String.fromCharCode(10, 10);
   var box = document.createElement('div');
   box.id = 'spFail';
@@ -263,7 +272,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
  * Copyright (c) 2015-present, Jon Schlinkert.
  * Released under the MIT License.
  */
-/*! https://mths.be/cssesc v3.1.1 by @mathias */
+/*! https://mths.be/cssesc v3.2.0 by @mathias */
 
 
 </script>
@@ -500,6 +509,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
 .cal-cell.half{border-color:#3b82f6;background:rgba(30,58,138,.38)} .cal-cell.half .meta{color:#93c5fd}
  .employment-card{display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(6,40,27,.6);padding:12px 14px;border:1px solid rgba(52,211,153,.25);border-radius:16px}
  .employment-card label{font-size:11px;color:#b7daca;font-weight:700}.employment-card input{color:#a7f3d0;background:#06130d;border:1px solid #065f46;border-radius:10px;padding:7px;max-width:155px;font-size:11px;color-scheme:dark}
+
+/* 3.2.0: clear two-part records and accessible forms. */
+.panel32{padding:16px;border:1px solid #164e3d;background:rgba(3,15,10,.88);border-radius:20px;margin:12px 0;color:#cbd5e1}.panel32 h3{font-size:14px;font-weight:800;color:#6ee7b7;margin-bottom:10px}.panel32 p{font-size:11px;line-height:1.55;margin:8px 0}.form32{display:grid;gap:10px}.form32 label{display:block;font-size:11px;color:#94a3b8;font-weight:700;margin-bottom:4px}.form32 input{width:100%;min-width:0;padding:10px;border-radius:12px;border:1px solid #334155;background:#040e0a;color:#a7f3d0;font-size:13px;color-scheme:dark}.btn32{padding:10px 12px;border-radius:12px;background:#10b981;color:#04120c;font-size:12px;font-weight:800;border:1px solid #047857}.secondary32{background:#071c14;color:#6ee7b7}.danger32{padding:7px 10px;border:1px solid #7f1d1d;border-radius:9px;background:#250a0a;color:#fca5a5;font-size:11px}.record32{display:flex;flex-direction:column;align-items:stretch;text-align:start;gap:5px;width:100%;padding:12px;margin:8px 0;border:1px solid #1e293b;background:#030c08;border-radius:14px;font-size:11px;line-height:1.4}.record32 strong{color:#d1fae5}.blue32{color:#93c5fd}.amber32{color:#fde68a}.cal-cell.mixed{background:linear-gradient(180deg,rgba(30,64,175,.38) 0%,rgba(30,64,175,.38) 52%,rgba(161,98,7,.35) 52%,rgba(161,98,7,.35) 100%);border-color:#60a5fa}.absence-mini{font-size:8px;color:#93c5fd;line-height:1.2;white-space:nowrap}.overtime-mini{font-size:8px;color:#fde68a;line-height:1.2;white-space:nowrap}.cal-cell{min-height:66px;gap:2px}.overlay32{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:150;padding:20px;overflow:auto}.dialog32{max-width:400px;margin:5vh auto}.row32{display:flex;gap:8px;flex-wrap:wrap}.summary32{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px}.summary32 div{padding:10px;border:1px solid #164e3d;border-radius:12px}.summary32 strong{display:block;font-size:16px;color:#6ee7b7;margin-top:5px}input:disabled{opacity:.5}.form32 input[type=checkbox]{width:18px;height:18px}.light-theme .panel32{background:#edf7ef;color:#123524}.light-theme .panel32 h3{color:#065f46}
+
 </style>
 </head>
 <body class="min-h-screen pb-24 relative overflow-x-hidden"><div id="spBoot" style="position:fixed;inset:0;z-index:2147483645;background:#050f0b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#34d399;font:700 16px -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif">
@@ -568,7 +581,7 @@ window.addEventListener('load',function(){window.setTimeout(hide,400)});window.s
     </div>
 
     <div class="mt-5 pt-3 border-t border-gray-800 flex items-center justify-between gap-2">
-      <span class="text-[9px] text-gray-500 font-semibold">Mesai Shift <b id="verChip" class="text-emerald-500">v3.1.1</b></span>
+      <span class="text-[9px] text-gray-500 font-semibold">Mesai Shift <b id="verChip" class="text-emerald-500">v3.2.0</b></span>
       <button data-ms-click="openMenu('version')" class="text-[9px] font-bold text-emerald-400 border border-emerald-800/70 rounded-lg px-2 py-1">ⓘ</button>
     </div>
   </div>
@@ -612,7 +625,8 @@ window.addEventListener('load',function(){window.setTimeout(hide,400)});window.s
         <h2 data-i18n="recon.title" class="text-sm font-bold text-gray-200"></h2>
         <span id="reconBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full border border-gray-700 text-gray-400"></span>
       </div>
-      <p data-i18n="recon.desc" class="text-[10px] text-gray-400 leading-relaxed mb-3"></p>
+      <p data-v32="compareHint" class="text-[10px] text-gray-400 leading-relaxed mb-3"></p>
+      <p id="salaryBreakdown32" class="text-[10px] text-gray-400 mb-2"></p><div class="summary32"><div><span data-v32="advanceDeducted"></span><strong id="advanceHome32"></strong></div><div><span data-v32="remainingPay"></span><strong id="remainingPay32"></strong></div></div><p id="adjustment32" class="text-[10px] text-blue-300 my-2"></p>
       <div class="flex gap-2">
         <input id="inputActual" type="text" inputmode="decimal" autocomplete="off" data-i18n-ph="recon.placeholder" class="flex-1 min-w-0 bg-black border border-gray-700 rounded-xl p-2.5 text-xs text-emerald-300 font-bold focus:outline-none focus:border-yellow-400">
         <button id="btnRecon" data-ms-click="saveActual()" data-i18n="recon.btn" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-yellow-500 to-emerald-500 text-black font-extrabold text-xs whitespace-nowrap"></button>
@@ -623,7 +637,7 @@ window.addEventListener('load',function(){window.setTimeout(hide,400)});window.s
           <div class="bg-black/50 rounded-xl border border-gray-800 p-2"><p data-i18n="recon.actual" class="text-[9px] text-gray-400 mb-0.5"></p><p id="reconActual" class="text-[11px] font-black text-blue-300"></p></div>
           <div class="bg-black/50 rounded-xl border border-gray-800 p-2"><p data-i18n="recon.diff" class="text-[9px] text-gray-400 mb-0.5"></p><p id="reconDiff" class="text-[11px] font-black"></p></div>
         </div>
-        <p id="reconMsg" class="text-[10px] leading-relaxed"></p>
+        <p id="reconMsg" class="text-[10px] leading-relaxed"></p><div class="row32"><button id="applyCalibration32" class="btn32" data-ms-click="applyCalibration()" data-v32="applyCalibration"></button><button class="btn32 secondary32" data-ms-click="removeCalibration()" data-v32="removeCalibration"></button><button class="danger32" data-ms-click="clearComparison()" data-v32="clearComparison"></button></div>
       </div>
       <p data-i18n="recon.hint" class="text-[9px] text-gray-500 mt-2"></p>
     </div>
@@ -705,6 +719,15 @@ window.addEventListener('load',function(){window.setTimeout(hide,400)});window.s
   </section>
 
   <section id="tab-wallet" class="space-y-4 hidden">
+    <div class="panel32" id="advPanel32"><h3 data-v32="advances"></h3><p data-v32="advanceHint"></p><p id="advanceTotals32"></p>
+      <form id="advForm32" class="form32" data-ms-submit="addAdvance(event)">
+        <div><label for="advDate32" data-v32="date"></label><input id="advDate32" type="date" required data-ms-change="syncAdvanceDate()"></div>
+        <div><label for="advMonth32" data-v32="deductionMonth"></label><input id="advMonth32" type="month" required></div>
+        <div><label for="advAmount32" data-v32="amount"></label><input id="advAmount32" type="text" inputmode="decimal" required maxlength="20"></div>
+        <div><label for="advNote32" data-v32="note"></label><input id="advNote32" type="text" maxlength="300"></div>
+        <button class="btn32" type="submit" data-v32="addAdvance"></button>
+      </form><div id="advanceList32"></div></div>
+
     <div class="wallet-hero relative overflow-hidden bg-card bg-gradient-to-br from-emerald-950/80 via-black to-emerald-900/40 p-4 rounded-3xl border border-emerald-500/30 shadow-lg shadow-emerald-950/40">
       <div class="absolute -left-12 -bottom-14 w-44 h-44 rounded-full bg-emerald-500/10 blur-2xl pointer-events-none"></div>
       <div class="relative flex items-start justify-between gap-3">
@@ -888,7 +911,7 @@ window.addEventListener('load',function(){window.setTimeout(hide,400)});window.s
       <p data-i18n="set.startDateHint" class="text-[10px] text-gray-400 leading-relaxed"></p>
     </div>
 
-    <div class="bg-black/50 p-3.5 rounded-2xl border border-emerald-800/60 space-y-2"><p data-i18n="set.security" class="text-xs font-bold text-emerald-300"></p><p data-i18n="set.securityHint" class="text-[10px] leading-relaxed text-gray-400"></p><button type="button" data-ms-click="showReleaseNotes(true)" data-i18n="release.open" class="w-full py-2 rounded-xl border border-emerald-700 text-emerald-300 text-xs"></button></div><div class="bg-black/50 p-3.5 rounded-2xl border border-blue-900/50 space-y-2.5">
+    <div class="bg-black/50 p-3.5 rounded-2xl border border-emerald-800/60 space-y-2"><p data-v32="securityTitle" class="text-xs font-bold text-emerald-300"></p><p data-v32="securityHint" class="text-[10px] leading-relaxed text-gray-400"></p><button type="button" data-ms-click="showReleaseNotes(true)" data-i18n="release.open" class="w-full py-2 rounded-xl border border-emerald-700 text-emerald-300 text-xs"></button></div><div class="bg-black/50 p-3.5 rounded-2xl border border-blue-900/50 space-y-2.5">
       <p data-i18n="set.visual" class="text-[9px] uppercase tracking-wider font-black text-blue-300"></p>
       <div class="flex justify-between items-center gap-2">
         <span data-i18n="set.theme" class="text-xs text-gray-300"></span>
@@ -968,7 +991,7 @@ window.addEventListener('load',function(){window.setTimeout(hide,400)});window.s
     <div class="bg-black/50 p-3.5 rounded-2xl border border-gray-800 space-y-2">
       <div class="flex items-center justify-between gap-2">
         <p data-i18n="ver.title" class="text-[9px] uppercase tracking-wider font-black text-gray-400"></p>
-        <span id="verChip2" class="text-[9px] font-black text-emerald-400 bg-emerald-950/60 border border-emerald-800 px-1.5 py-0.5 rounded">v3.1.1</span>
+        <span id="verChip2" class="text-[9px] font-black text-emerald-400 bg-emerald-950/60 border border-emerald-800 px-1.5 py-0.5 rounded">v3.2.0</span>
       </div>
       <p id="setVer" class="text-[10px] text-gray-400"></p>
       <div class="flex gap-2">
@@ -1013,11 +1036,12 @@ window.addEventListener('load',function(){window.setTimeout(hide,400)});window.s
       <h4 id="dayTitle" class="text-base font-bold text-yellow-400"></h4>
       <button data-ms-click="closeDayEdit()" class="text-gray-400 hover:text-white px-2">✕</button>
     </div>
-    <div class="space-y-4 mb-4">
+    <div class="space-y-4 mb-4"><p data-v32="mixedHint" class="text-[11px] text-blue-200 leading-relaxed"></p><p id="overtimeUnavailable" data-v32="blocked" class="hidden text-[11px] text-red-300"></p>
       <div>
-        <label data-i18n="day.hours" class="text-xs text-gray-300 block mb-1"></label>
+        <label data-v32="overtime" class="text-xs text-gray-300 block mb-1"></label>
         <input type="number" step="0.5" min="0" max="24" inputmode="decimal" id="inDayHours" data-i18n-ph="day.hoursPh" class="w-full bg-black border border-gray-700 rounded-xl p-2.5 text-yellow-300 font-bold focus:outline-none focus:border-yellow-400">
       </div>
+      <div class="panel32" id="hourlyAbsencePanel"><div class="flex items-center justify-between gap-2"><label for="inAbsenceHours" data-v32="hourAbsence" class="blue32"></label><input id="chkHourlyAbsence" type="checkbox" aria-label="Saatlik devamsızlığı etkinleştir" data-ms-change="syncAbsenceSelection('chkHourlyAbsence', this.checked)"></div><div id="hourAbsenceFields" class="form32 mt-2"><label for="inAbsenceHours" data-v32="absenceHours"></label><input id="inAbsenceHours" type="text" inputmode="decimal" autocomplete="off" maxlength="8" placeholder="Örn. 2 veya 2,5" data-ms-input="syncHourlyAbsenceInput()" aria-describedby="hourAbsenceEntryHint"></div><p id="hourAbsenceEntryHint" data-v32="hourEntryHint"></p><p data-v32="hourHint"></p></div>
       <div class="bg-black/60 p-3.5 rounded-2xl border border-gray-800 space-y-2">
         <label data-i18n="day.rate" class="text-[11px] font-bold text-gray-300 uppercase tracking-wider block"></label>
         <div class="grid grid-cols-4 gap-2">
@@ -1036,6 +1060,7 @@ window.addEventListener('load',function(){window.setTimeout(hide,400)});window.s
         <div><span data-i18n="day.halfAbsence" class="text-xs font-bold text-blue-400 block"></span><span data-i18n="day.halfAbsenceDesc" class="text-[10px] text-gray-400"></span></div>
         <input type="checkbox" id="chkHalfAbsence" data-ms-change="syncAbsenceSelection('chkHalfAbsence', this.checked)" class="w-5 h-5 accent-blue-500 rounded cursor-pointer shrink-0">
       </div>
+
       <div class="p-3 bg-purple-950/30 rounded-xl border border-purple-900/50 flex items-center justify-between gap-2">
         <div><span data-i18n="day.sick" class="text-xs font-bold text-purple-400 block"></span><span data-i18n="day.sickDesc" class="text-[10px] text-gray-400"></span></div>
         <input type="checkbox" id="chkSick" data-ms-change="syncAbsenceSelection('chkSick', this.checked)" class="w-5 h-5 accent-purple-500 rounded cursor-pointer shrink-0">
@@ -1067,7 +1092,7 @@ window.addEventListener('load',function(){window.setTimeout(hide,400)});window.s
         <p id="toolKicker" class="text-[8.5px] font-black tracking-[.18em] text-yellow-400 leading-none">ARAÇLAR</p>
         <h3 id="toolTitle" class="text-[14px] font-extrabold text-gray-100 truncate mt-1">—</h3>
       </div>
-      <span class="text-[9px] font-black text-emerald-400 bg-emerald-950/70 border border-emerald-800 px-2 py-1 rounded-lg whitespace-nowrap">v3.1.1</span>
+      <span class="text-[9px] font-black text-emerald-400 bg-emerald-950/70 border border-emerald-800 px-2 py-1 rounded-lg whitespace-nowrap">v3.2.0</span>
     </div>
     <div id="toolBody" class="tool-body custom-scrollbar"></div>
   </div>
@@ -4772,7 +4797,7 @@ window.L = {
     "release": {
       "title": "Was ist neu?",
       "open": "Neuerungen anzeigen",
-      "version": "Mesai Shift 3.1.1",
+      "version": "Mesai Shift 3.2.0",
       "close": "Verstanden",
       "items": [
         "Deutsch als App-Sprache hinzugefügt.",
@@ -5098,6 +5123,8 @@ window.L.de.nav.tools="Werkzeuge";window.L.en.nav.tools="Tools";window.L.tr.nav.
 })();
 
 
+
+(function(){['tr','en','de'].forEach(function(k){window.L[k].lk.setup=({tr:'6–8 haneli yeni PIN belirleyin. Mevcut PIN’ler korunur.',en:'Set a new 6–8 digit PIN. Existing PINs remain valid.',de:'Neue PIN mit 6–8 Ziffern festlegen. Bestehende PINs bleiben gültig.'})[k];});})();
 </script>
 <script>
 
@@ -5107,8 +5134,8 @@ window.L.de.nav.tools="Werkzeuge";window.L.en.nav.tools="Tools";window.L.tr.nav.
 
   var LOCALES = { tr: 'tr-TR', en: 'en-US', de: 'de-DE', ru: 'ru-RU', fr: 'fr-FR', az: 'az-AZ', ar: 'ar-u-nu-latn' };
   var LANGS = ['tr', 'en', 'de', 'ar', 'ru', 'fr', 'az'];
-  var APP_VERSION = '3.1.1';
-  var APP_BUILD = '2026-12-02';
+  var APP_VERSION = '3.2.2';
+  var APP_BUILD = '2026-12-03';
 
   /* ---------- depolama ---------- */
   function readText(key, fallback) {
@@ -5142,6 +5169,8 @@ window.L.de.nav.tools="Werkzeuge";window.L.en.nav.tools="Tools";window.L.tr.nav.
   var actuals = readJSON('sp_actuals', {});
   if (Array.isArray(actuals) || typeof actuals !== 'object') actuals = {};
 
+  var advances=readJSON('sp_advances',[]);if(!Array.isArray(advances))advances=[];advances=advances.filter(function(x){return x&&typeof x.date==='string'&&typeof x.month==='string'&&typeof x.amount==='number'&&isFinite(x.amount)&&x.amount>0;});
+  var calibrations=readJSON('sp_calibrations',{});if(!calibrations||Array.isArray(calibrations))calibrations={};
   var today = new Date();
   var selectedDate = null;
   var selectedRate = 1.0;
@@ -5170,6 +5199,7 @@ window.L.de.nav.tools="Werkzeuge";window.L.en.nav.tools="Tools";window.L.tr.nav.
   function term(key) { return t('terms.' + key); }
   window.term = term;
   function applyI18n() {
+    document.querySelectorAll('[data-v32]').forEach(function(el){el.textContent=v32(el.dataset.v32);});
     Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (el) {
       el.textContent = t(el.getAttribute('data-i18n'));
     });
@@ -5264,29 +5294,29 @@ window.L.de.nav.tools="Werkzeuge";window.L.en.nav.tools="Tools";window.L.tr.nav.
 
   /* ---------- hesaplar ---------- */
   function monthTotals(mKey) {
-    var hourly = salary / 225;
-    var daily = salary / 30;
-    var otPay = 0, otHours = 0, absDays = 0, sickDays = 0, halfDays = 0;
-    Object.keys(shiftData).forEach(function (k) {
-      if (k.indexOf(mKey) !== 0) return;
-      var e = shiftData[k] || {};
-      if (e.absence) { absDays++; return; }
-      if (e.halfAbsence) { halfDays++; absDays += 0.5; return; }
-      if (e.sick) { sickDays++; return; }
-      var h = Number(e.hours) || 0;
-      if (h > 0) { otHours += h; otPay += h * hourly * (Number(e.rate) || 1); }
+    var hourly=salary/225,daily=salary/30,otPay=0,otHours=0,absHours=0,halfDays=0,sickDays=0;
+    Object.keys(shiftData).forEach(function(k){
+      if(k.slice(0,7)!==mKey)return;
+      var e=shiftData[k]||{},h=entryOvertimeHours(e);
+      absHours+=entryAbsenceHours(e);if(e.halfAbsence)halfDays++;if(e.sick)sickDays++;
+      otHours+=h;otPay+=h*hourly*(Number(e.rate)||1);
     });
-    var exp = expenses.filter(function (x) { return String((x && x.date) || '').indexOf(mKey) === 0; })
-      .reduce(function (s, x) { return s + (Number(x.amount) || 0); }, 0);
-    var net = salary + otPay - absDays * daily;
-    var actual = (actuals[mKey] !== undefined && actuals[mKey] !== null) ? Number(actuals[mKey]) : null;
-    return { salary: salary, hourly: hourly, daily: daily, otPay: otPay, otHours: otHours, absDays: absDays, halfDays: halfDays, sickDays: sickDays, expenses: exp, net: net, actual: actual };
+    var exp=expenses.filter(function(x){return String((x&&x.date)||'').slice(0,7)===mKey;}).reduce(function(n,x){return n+(Number(x.amount)||0);},0);
+    var deduction=advances.filter(function(x){return x.month===mKey;}).reduce(function(n,x){return n+x.amount;},0);
+    var received=advances.filter(function(x){return x.date.slice(0,7)===mKey;}).reduce(function(n,x){return n+x.amount;},0);
+    var m={salary:salary,hourly:hourly,daily:daily,otPay:roundCash(otPay),otHours:otHours,absHours:absHours,absDays:absHours/7.5,halfDays:halfDays,sickDays:sickDays,expenses:roundCash(exp),absenceDeduction:roundCash(absHours*hourly),advanceDeduction:roundCash(deduction),advanceReceived:roundCash(received)};
+    m.baseNet=roundCash(salary+m.otPay-m.absenceDeduction);m.rawPay=roundCash(m.baseNet-m.advanceDeduction);
+    var c=calibrations[mKey];m.calibrationStale=!!c && c.basis!==monthBasis(m);
+    m.adjustment=c && !m.calibrationStale ? roundCash(c.amount):0;
+    m.net=roundCash(m.rawPay+m.adjustment);m.cashIncome=roundCash(m.net+m.advanceReceived);
+    m.actual=actuals[mKey]===undefined ? null:Number(actuals[mKey]);return m;
   }
   function allMonths() {
     var set = {};
     Object.keys(shiftData).forEach(function (k) { set[k.slice(0, 7)] = 1; });
     expenses.forEach(function (x) { if (x && x.date) set[String(x.date).slice(0, 7)] = 1; });
     Object.keys(actuals).forEach(function (k) { set[k] = 1; });
+    advances.forEach(function(x){set[x.date.slice(0,7)]=1;set[x.month]=1;});Object.keys(calibrations).forEach(function(k){set[k]=1;});
     set[selectedMonthKey()] = 1;
     return Object.keys(set).sort().reverse();
   }
@@ -5367,7 +5397,7 @@ window.L.de.nav.tools="Werkzeuge";window.L.en.nav.tools="Tools";window.L.tr.nav.
 
     setTxt('kNet', masked ? '🔒' : money(tot.salary));
     setTxt('kOt', masked ? '🔒' : money(tot.otPay));
-    setTxt('kTotal', masked ? '🔒' : money(tot.net));
+    setTxt('kTotal', masked ? '🔒' : money(tot.baseNet+tot.adjustment));
     setTxt('kHours', nf(tot.otHours, tot.otHours % 1 === 0 ? 0 : 1));
     setTxt('kOtHours', t('home.otHours', { h: hoursTxt(tot.otHours) }));
     setTxt('wIncome', masked ? '🔒' : money(tot.net));
@@ -5392,52 +5422,20 @@ window.L.de.nav.tools="Werkzeuge";window.L.en.nav.tools="Tools";window.L.tr.nav.
   }
 
   function renderCalendar() {
-    var grid = document.getElementById('calendarGrid');
-    var title = document.getElementById('calTitle');
-    var wd = document.getElementById('calWeekdays');
-    if (!grid) return;
-
-    if (title) title.textContent = monthLabel(selectedMonthKey());
-    if (wd) wd.innerHTML = weekdayNames().map(function (n) { return '<div>' + escapeHtml(n) + '</div>'; }).join('');
-
-    var y = currentMonth.y, m = currentMonth.m;
-    var first = new Date(y, m, 1);
-    var last = new Date(y, m + 1, 0);
-    var lead = (first.getDay() + 6) % 7; // pazartesi = 0
-    var todayK = dayKey(new Date());
-
-    var html = '';
-    for (var i = 0; i < lead; i++) {
-      html += '<div class="cal-cell" style="opacity:0;pointer-events:none"></div>';
+    var grid=document.getElementById('calendarGrid');if(!grid)return;
+    document.getElementById('calTitle').textContent=monthLabel(selectedMonthKey());
+    document.getElementById('calWeekdays').innerHTML=weekdayNames().map(function(n){return '<div>'+escapeHtml(n)+'</div>';}).join('');
+    var y=currentMonth.y,m=currentMonth.m,first=new Date(y,m,1),last=new Date(y,m+1,0),lead=(first.getDay()+6)%7,html='',todayK=dayKey(new Date());
+    for(var i=0;i<lead;i++)html+='<div class="cal-cell" style="opacity:0;pointer-events:none"></div>';
+    for(var d=1;d<=last.getDate();d++){
+      var key=monthKey(y,m)+'-'+String(d).padStart(2,'0'),e=shiftData[key]||{},h=entryOvertimeHours(e),a=entryAbsenceHours(e),dow=new Date(y,m,d).getDay();
+      var cls='cal-cell'+((dow===0||dow===6)?' wknd':'');var inner='<span class="dnum">'+d+'</span>';
+      if(e.sick){cls+=' sick';inner+='<span class="meta">'+escapeHtml(t('cal.badgeSick'))+'</span>';}
+      else if(a>0){cls+=e.absence?' absent':' half';inner+='<span class="absence-mini">'+escapeHtml(e.absence?t('cal.badgeAbsent'):e.halfAbsence?t('cal.badgeHalf'):hoursTxt(a)+' '+v32('hourShort'))+'</span>';}
+      if(h>0){cls+=a>0?' mixed':' work';inner+='<span class="overtime-mini">+'+hoursTxt(h)+' '+v32('hourShort')+'</span>';}
+      if(key===todayK)cls+=' today';html+='<button type="button" data-day="'+key+'" class="'+cls+'">'+inner+'</button>';
     }
-    for (var d = 1; d <= last.getDate(); d++) {
-      var key = monthKey(y, m) + '-' + String(d).padStart(2, '0');
-      var e = shiftData[key] || {};
-      var dow = new Date(y, m, d).getDay();
-      var cls = 'cal-cell' + ((dow === 0 || dow === 6) ? ' wknd' : '');
-      var inner = '<span class="dnum">' + d + '</span>';
-      if (e.absence) {
-        cls += ' absent';
-        inner += '<span class="meta text-red-300">' + escapeHtml(t('cal.badgeAbsent')) + '</span>';
-      } else if (e.halfAbsence) {
-        cls += ' half';
-        inner += '<span class="meta text-blue-300">' + escapeHtml(t('cal.badgeHalf')) + '</span>';
-      } else if (e.sick) {
-        cls += ' sick';
-        inner += '<span class="meta text-purple-300">' + escapeHtml(t('cal.badgeSick')) + '</span>';
-      } else if (Number(e.hours) > 0) {
-        var rate = Number(e.rate) || 1;
-        cls += ' work';
-        inner += '<span class="meta text-emerald-300">' + hoursTxt(e.hours) + '</span>';
-        inner += '<span class="rate text-emerald-500">×' + nf(rate, rate % 1 === 0 ? 0 : 1) + '</span>';
-      }
-      if (key === todayK) cls += ' today';
-      html += '<button type="button" data-day="' + key + '" class="' + cls + '">' + inner + '</button>';
-    }
-    grid.innerHTML = html;
-    Array.prototype.forEach.call(grid.querySelectorAll('button[data-day]'), function (b) {
-      b.addEventListener('click', function () { openDayEdit(b.getAttribute('data-day')); });
-    });
+    grid.innerHTML=html;grid.querySelectorAll('button[data-day]').forEach(function(b){b.addEventListener('click',function(){openDayEdit(b.dataset.day);});});
   }
 
   function renderCalStats() {
@@ -5445,58 +5443,23 @@ window.L.de.nav.tools="Werkzeuge";window.L.en.nav.tools="Tools";window.L.tr.nav.
     var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
     set('calStHours', hoursTxt(tot.otHours));
     set('calStPay', masked ? '🔒' : money(tot.otPay));
-    set('calStAbs', nf(tot.absDays, tot.absDays % 1 ? 1 : 0));
+    set('calStAbs', hoursTxt(tot.absHours)+' '+v32('hourShort'));
     set('calStSick', String(tot.sickDays));
   }
 
   function renderShiftList() {
-    var box = document.getElementById('shiftList');
-    var totalEl = document.getElementById('calTotal');
-    if (!box) return;
-    var mk = selectedMonthKey();
-    var keys = Object.keys(shiftData).filter(function (k) { return k.indexOf(mk) === 0; }).sort().reverse();
-    var total = 0;
-    keys.forEach(function(k){var e=shiftData[k]||{}; if(!e.absence && !e.halfAbsence && !e.sick)total += Number(e.hours)||0;});
-    if (totalEl) totalEl.textContent = t('cal.total', { h: hoursTxt(total) });
-    if (!keys.length) {
-      box.innerHTML = '<p class="text-[11px] text-gray-500 text-center py-5">' + escapeHtml(t('cal.empty')) + '</p>';
-      return;
-    }
-    var hourly = salary / 225;
-    box.innerHTML = keys.map(function (k) {
-      var e = shiftData[k] || {};
-      var dayN = String(Number(k.slice(8, 10)));
-      var stateCls = 'bg-emerald-950/60 border-emerald-800 text-emerald-300';
-      var sub = '', right = '';
-      if (e.absence) {
-        stateCls = 'bg-red-950/60 border-red-900 text-red-300';
-        sub = escapeHtml(t('cal.absent'));
-        right = '<span class="text-[10px] text-gray-500">—</span>';
-      } else if (e.halfAbsence) {
-        stateCls = 'bg-blue-950/60 border-blue-800 text-blue-300';
-        sub = escapeHtml(t('cal.halfAbsent'));
-        right = '<span class="text-[10px] text-blue-300">'+signedMoney(-salary/60)+'</span>';
-      } else if (e.sick) {
-        stateCls = 'bg-purple-950/60 border-purple-900 text-purple-300';
-        sub = escapeHtml(t('cal.sick'));
-        right = '<span class="text-[10px] text-gray-500">—</span>';
-      } else {
-        var h = Number(e.hours) || 0, rate = Number(e.rate) || 1;
-        sub = hoursTxt(h) + ' ' + escapeHtml(t('stats.unit')) + ' · ×' + nf(rate, rate % 1 === 0 ? 0 : 1);
-        right = '<span class="text-[11px] font-black text-yellow-300">' + money(h * hourly * rate) + '</span>';
-      }
-      return '<button type="button" data-edit="' + k + '" class="w-full flex items-center gap-2.5 bg-black/50 p-2 rounded-xl border border-gray-800 text-start hover:border-emerald-700 transition">' +
-        '<span class="w-9 h-10 rounded-lg border flex flex-col items-center justify-center shrink-0 ' + stateCls + '">' +
-          '<span class="text-[13px] font-black leading-none">' + dayN + '</span>' +
-          '<span class="text-[7px] font-bold uppercase leading-none mt-0.5 opacity-80">' + escapeHtml(weekdayShort(k)) + '</span>' +
-        '</span>' +
-        '<span class="min-w-0 flex-1">' +
-          '<span class="block text-[11px] font-bold text-gray-200 truncate">' + escapeHtml(dateLabel(k)) + '</span>' +
-          '<span class="block text-[9px] text-gray-500 truncate">' + sub + '</span>' +
-        '</span>' + right + '</button>';
-    }).join('');
-    Array.prototype.forEach.call(box.querySelectorAll('button[data-edit]'), function (b) {
-      b.addEventListener('click', function () { openDayEdit(b.getAttribute('data-edit')); });
+    var box=document.getElementById('shiftList');if(!box)return;
+    var mk=selectedMonthKey(),keys=Object.keys(shiftData).filter(function(k){return k.slice(0,7)===mk;}).sort().reverse();
+    document.getElementById('calTotal').textContent=t('cal.total',{h:hoursTxt(monthTotals(mk).otHours)});
+    box.textContent='';if(!keys.length){box.textContent=t('cal.empty');return;}
+    keys.forEach(function(k){
+      var e=shiftData[k]||{},a=entryAbsenceHours(e),h=entryOvertimeHours(e),b=document.createElement('button');
+      b.type='button';b.className='record32';b.dataset.edit=k;
+      var title=document.createElement('strong');title.textContent=dateLabel(k);b.appendChild(title);
+      if(a>0){var ab=document.createElement('span');ab.className='blue32';ab.textContent=(e.absence?t('cal.absent'):e.halfAbsence?t('cal.halfAbsent'):v32('hourAbsence'))+' · '+hoursTxt(a)+' '+v32('hourShort')+' · '+(masked?'🔒':signedMoney(-a*salary/225));b.appendChild(ab);}
+      if(h>0){var ot=document.createElement('span');ot.className='amber32';ot.textContent=v32('overtime')+' · '+hoursTxt(h)+' '+v32('hourShort')+' ×'+nf(Number(e.rate)||1,1)+' · '+(masked?'🔒':signedMoney(h*salary/225*(Number(e.rate)||1)));b.appendChild(ot);}
+      if(e.sick){var sk=document.createElement('span');sk.textContent=t('cal.sick');b.appendChild(sk);}
+      b.addEventListener('click',function(){openDayEdit(k);});box.appendChild(b);
     });
   }
 
@@ -5570,36 +5533,30 @@ window.L.de.nav.tools="Werkzeuge";window.L.en.nav.tools="Tools";window.L.tr.nav.
   }
 
   function openDayEdit(key) {
-    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-    selectedDate = key;
-    var e = shiftData[key] || {};
-    document.getElementById('dayTitle').textContent = t('day.title', { d: dayLong(key) });
-    document.getElementById('inDayHours').value = (e.hours === 0 || e.hours) ? e.hours : '';
-    var p = key.split('-').map(Number);
-    var dow = new Date(p[0], p[1] - 1, p[2]).getDay();
-    selectRate(Number(e.rate) || ((dow === 0 || dow === 6) ? 1.5 : 1.0));
-    document.getElementById('chkAbsence').checked = !!e.absence;
-    document.getElementById('chkHalfAbsence').checked = !!e.halfAbsence && !e.absence;
-    document.getElementById('chkSick').checked = !!e.sick && !e.absence && !e.halfAbsence;
-    document.getElementById('dayEditModal').classList.remove('hidden');
+    if(document.activeElement)document.activeElement.blur();selectedDate=key;var e=shiftData[key]||{};
+    document.getElementById('dayTitle').textContent=t('day.title',{d:dayLong(key)});
+    document.getElementById('inDayHours').value=e.hours||'';
+    var p=key.split('-').map(Number),dow=new Date(p[0],p[1]-1,p[2]).getDay();selectRate(Number(e.rate)||((dow===0||dow===6)?1.5:1));
+    document.getElementById('chkAbsence').checked=!!e.absence;
+    document.getElementById('chkHalfAbsence').checked=!!e.halfAbsence;
+    document.getElementById('chkSick').checked=!!e.sick;
+    document.getElementById('chkHourlyAbsence').checked=!e.absence&&!e.halfAbsence&&!e.sick&&(Number(e.absenceHours)||0)>0;
+    document.getElementById('inAbsenceHours').value=Number(e.absenceHours)||'';
+    syncAbsenceSelection('',false);document.getElementById('dayEditModal').classList.remove('hidden');
   }
   function closeDayEdit() { document.getElementById('dayEditModal').classList.add('hidden'); }
 
   function saveDay() {
-    if (!selectedDate) return;
-    var h = parseFloat(document.getElementById('inDayHours').value);
-    if (!isFinite(h) || h < 0) h = 0;
-    if (h > 24) { h = 24; showToast(t('day.maxHours'), true); }
-    var absence = document.getElementById('chkAbsence').checked;
-    var half = absence ? false : document.getElementById('chkHalfAbsence').checked;
-    var sick = (absence || half) ? false : document.getElementById('chkSick').checked;
-    if(absence || half || sick)h=0;
-    if (h === 0 && !absence && !half && !sick) delete shiftData[selectedDate];
-    else shiftData[selectedDate] = { hours: h, rate: selectedRate || 1, absence: absence, halfAbsence: half, sick: sick };
-    writeJSON('sp_shifts', shiftData);
-    closeDayEdit();
-    renderCalendar();
-    updateAll();
+    if(!selectedDate)return;
+    var read=function(id){var raw=document.getElementById(id).value.trim().replace(',', '.');return raw===''?0:(id==='inDayHours'?Number(raw):(/^\d+(?:\.\d{1,2})?$/.test(raw)?Number(raw):NaN));};
+    var h=read('inDayHours'),ah=read('inAbsenceHours'),hourly=document.getElementById('chkHourlyAbsence').checked||ah>0;
+    if(!isFinite(h)||h<0||h>24||!isFinite(ah)||ah<0||ah>24||(hourly&&ah<=0)){showToast(v32('invalidHours'),true);return;}
+    var absence=document.getElementById('chkAbsence').checked,half=document.getElementById('chkHalfAbsence').checked,sick=document.getElementById('chkSick').checked;
+    if(absence||sick)h=0;if(absence||half||sick)ah=0;
+    if(h+(half?3.75:ah)>24){showToast(v32('invalidHours'),true);return;}
+    var next=Object.assign({},shiftData);
+    if(!h&&!absence&&!half&&!sick&&!ah)delete next[selectedDate];else next[selectedDate]={hours:h,rate:selectedRate||1,absence:absence,halfAbsence:half,sick:sick,absenceHours:roundCash(ah)};
+    if(!writeJSON('sp_shifts',next))return;shiftData=next;closeDayEdit();renderCalendar();updateAll();
   }
   function clearDay() {
     if (!selectedDate) return;
@@ -5612,48 +5569,26 @@ window.L.de.nav.tools="Werkzeuge";window.L.en.nav.tools="Tools";window.L.tr.nav.
 
   /* ---------- ay sonu kontrolü ---------- */
   function renderRecon() {
-    var mk = selectedMonthKey();
-    var tot = monthTotals(mk);
-    var input = document.getElementById('inputActual');
-    var box = document.getElementById('reconResult');
-    var badge = document.getElementById('reconBadge');
-    if (!input || !box) return;
-
-    if (tot.actual === null) {
-      input.value = '';
-      box.classList.add('hidden');
-      if (badge) { badge.textContent = '—'; badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full border border-gray-700 text-gray-400'; }
-      return;
-    }
-
-    input.value = nf(tot.actual, Number(tot.actual) % 1 === 0 ? 0 : 2);
-    box.classList.remove('hidden');
-    var diff = tot.actual - tot.net;
-    var tolerance = Math.max(10, Math.abs(tot.net) * 0.01);
-    var ok = Math.abs(diff) <= tolerance;
-
-    document.getElementById('reconComputed').textContent = money(tot.net);
-    document.getElementById('reconActual').textContent = money(tot.actual);
-    var diffEl = document.getElementById('reconDiff');
-    diffEl.textContent = signedMoney(diff);
-    diffEl.className = 'text-[11px] font-black ' + (ok ? 'text-emerald-400' : (diff > 0 ? 'text-yellow-400' : 'text-red-400'));
-    var msg = document.getElementById('reconMsg');
-    msg.textContent = ok ? '✅ ' + t('recon.ok') : '⚠️ ' + t('recon.warn');
-    msg.className = 'text-[10px] leading-relaxed ' + (ok ? 'text-emerald-400' : 'text-yellow-400');
-    if (badge) {
-      badge.textContent = ok ? '✓' : '≈';
-      badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full border ' + (ok ? 'border-emerald-700 text-emerald-400' : 'border-yellow-700 text-yellow-400');
-    }
+    var tot=monthTotals(selectedMonthKey()),box=document.getElementById('reconResult'),input=document.getElementById('inputActual');if(!box||!input)return;
+    var badge=document.getElementById('reconBadge');document.getElementById('salaryBreakdown32').textContent=v32('baseSalary')+' '+money(tot.salary)+' + '+v32('overtime')+' '+money(tot.otPay)+' − '+v32('absence')+' '+money(tot.absenceDeduction)+' − '+v32('advanceDeducted')+' '+money(tot.advanceDeduction);
+    if(masked)document.getElementById('salaryBreakdown32').textContent='🔒';
+    document.getElementById('remainingPay32').textContent=masked?'🔒':money(tot.net);
+    document.getElementById('advanceHome32').textContent=masked?'🔒':money(tot.advanceDeduction);
+    document.getElementById('adjustment32').textContent=tot.calibrationStale?v32('stale'):v32('adjustment')+' '+(masked?'🔒':signedMoney(tot.adjustment));
+    box.classList.toggle('hidden',tot.actual===null);
+    if(tot.actual===null){input.value='';badge.textContent='—';return;}
+    input.value=nf(tot.actual,2);var diff=roundCash(tot.actual-tot.rawPay);
+    document.getElementById('reconComputed').textContent=masked?'🔒':money(tot.rawPay);
+    document.getElementById('reconActual').textContent=masked?'🔒':money(tot.actual);
+    document.getElementById('reconDiff').textContent=masked?'🔒':signedMoney(diff);
+    document.getElementById('reconMsg').textContent=tot.calibrationStale?v32('stale'):tot.adjustment!==0?v32('calibrated'):Math.abs(diff)<0.01?v32('matches'):v32('calibrationHint');
+    document.getElementById('applyCalibration32').disabled=tot.actual===null || (Math.abs(diff-tot.adjustment)<0.01&&!tot.calibrationStale);
+    badge.textContent=tot.calibrationStale?'!':Math.abs(diff-tot.adjustment)<0.01?'✓':'≈';
   }
 
-  function saveActual() {
-    var raw = document.getElementById('inputActual').value;
-    var v = parseMoney(raw);
-    if (!isFinite(v) || v < 0) { showToast(t('toast.needNumber'), true); return; }
-    actuals[selectedMonthKey()] = Math.round(v * 100) / 100;
-    writeJSON('sp_actuals', actuals);
-    renderRecon();
-    showToast(t('toast.recon'));
+  function saveActual(){
+    var v=parseMoney(document.getElementById('inputActual').value);if(!isFinite(v)||v<0||v>1e12){showToast(t('toast.needNumber'),true);return;}
+    var next=Object.assign({},actuals);next[selectedMonthKey()]=roundCash(v);if(!writeJSON('sp_actuals',next))return;actuals=next;renderRecon();showToast(v32('comparisonSaved'));
   }
 
   /* ---------- cüzdan ---------- */
@@ -5695,19 +5630,20 @@ window.L.de.nav.tools="Werkzeuge";window.L.en.nav.tools="Tools";window.L.tr.nav.
   }
 
   function renderWallet() {
+    renderAdvances();
     var mk = selectedMonthKey();
     var tot = monthTotals(mk);
     var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
-    var left = tot.net - tot.expenses;
+    var left = tot.cashIncome - tot.expenses;
 
     set('wMonth', monthLabel(mk));
     set('wLeft', masked ? '🔒' : money(left));
-    set('wIncome', masked ? '🔒' : money(tot.net));
+    set('wIncome', masked ? '🔒' : money(tot.cashIncome));
     set('wExpense', money(tot.expenses));
-    set('wIncomeTxt', masked ? '🔒' : money(tot.net));
+    set('wIncomeTxt', masked ? '🔒' : money(tot.cashIncome));
     set('wExpenseTxt', money(tot.expenses));
 
-    var pct = tot.net > 0 ? Math.min(100, tot.expenses / tot.net * 100) : (tot.expenses > 0 ? 100 : 0);
+    var pct = tot.cashIncome > 0 ? Math.min(100, tot.expenses / tot.cashIncome * 100) : (tot.expenses > 0 ? 100 : 0);
     var bar = document.getElementById('wBarExp');
     if (bar) bar.style.width = pct.toFixed(1) + '%';
     set('wBarNote', t('wallet.expense') + ' %' + nf(pct, 0));
@@ -6382,54 +6318,17 @@ window.L.de.nav.tools="Werkzeuge";window.L.en.nav.tools="Tools";window.L.tr.nav.
   }
 
   /* ---------- yedekleme ---------- */
-  function exportBackup() {
-    var data = {
-      app: 'Mesai Shift', version: 2, exportedAt: new Date().toISOString(),
-      lang: lang, theme: theme, masked: masked, salary: salary, profile: profile,
-      shifts: shiftData, expenses: expenses, actuals: actuals, isg: readJSON('sp_isg', {}),
-      avatar: readText('sp_avatar', ''), bg: readText('sp_bg', ''), startDate: profile.startDate || ''
-    };
-    try {
-      var d = new Date();
-      var stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-      var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url; a.download = 'mesaishift-yedek-' + stamp + '.json';
-      document.body.appendChild(a); a.click();
-      setTimeout(function () { URL.revokeObjectURL(url); if (a.parentNode) a.parentNode.removeChild(a); }, 1500);
-      showToast(t('toast.backupOk'));
-    } catch (e) { showToast(t('toast.restoreErr'), true); }
-  }
-  function importBackup(ev) {
-    var f = ev.target && ev.target.files && ev.target.files[0];
-    if (ev.target) ev.target.value = '';
-    if (!f) return;
-    if (f.size > 12 * 1024 * 1024) { showToast(t('toast.restoreErr'), true); return; }
-    var r = new FileReader();
-    r.onload = function (e) {
-      try {
-        var d = JSON.parse(e.target.result);
-        d = validateMesaiBackup(d);
-        if(d.startDate && d.profile && !d.profile.startDate)d.profile.startDate=d.startDate;
-        if (d.salary !== undefined && isFinite(Number(d.salary))) writeText('sp_salary', String(Math.max(0, Number(d.salary))));
-        if (d.profile && typeof d.profile === 'object') writeJSON('sp_profile', d.profile);
-        if (d.shifts && typeof d.shifts === 'object') writeJSON('sp_shifts', d.shifts);
-        if (Array.isArray(d.expenses)) writeJSON('sp_expenses', d.expenses);
-        if (d.actuals && typeof d.actuals === 'object') writeJSON('sp_actuals', d.actuals);
-        if (d.isg && typeof d.isg === 'object') writeJSON('sp_isg', d.isg);
-        if (d.lang) writeText('sp_lang', String(d.lang));
-        if (d.theme) writeText('sp_theme', String(d.theme));
-        if (typeof d.masked === 'boolean') writeText('sp_masked', String(d.masked));
-        if (typeof d.avatar === 'string' && d.avatar) writeText('sp_avatar', d.avatar);
-        if (typeof d.bg === 'string') writeText('sp_bg', d.bg);
-        writeText('sp_registered', 'true');
-        showToast(t('toast.restoreOk'));
-        setTimeout(function () { location.reload(); }, 800);
-      } catch (err) { showToast(t('toast.restoreErr'), true); }
-    };
-    r.onerror = function () { showToast(t('toast.restoreErr'), true); };
-    r.readAsText(f);
+  function exportBackup(){openSecureBackup('export');}
+  function importBackup(ev){
+    var f=ev.target&&ev.target.files&&ev.target.files[0];if(ev.target)ev.target.value='';if(!f)return;if(f.size>18*1024*1024){showToast(t('toast.restoreErr'),true);return;}
+    var r=new FileReader();r.onload=function(e){try{
+      var d=JSON.parse(e.target.result);
+      if(d&&d.encrypted===true){
+        if(d.app!=='Mesai Shift'||d.format!==1||d.kdf!=='PBKDF2-SHA256'||d.iterations!==250000||d.cipher!=='AES-256-GCM')throw new Error('envelope');
+        if(fromB64(d.salt).length!==16||fromB64(d.iv).length!==12||fromB64(d.data).length<16)throw new Error('envelope');pendingEncryptedBackup=d;openSecureBackup('import');return;
+      }
+      if(!confirm(v32('confirmImport')))return;restoreValidated(d);showToast(t('toast.restoreOk'));setTimeout(function(){location.reload();},800);
+    }catch(err){showToast(t('toast.restoreErr'),true);}};r.onerror=function(){showToast(t('toast.restoreErr'),true);};r.readAsText(f);
   }
 
   function bar(label, pct, fill, border, textCls) {
@@ -6542,7 +6441,7 @@ window.L.de.nav.tools="Werkzeuge";window.L.en.nav.tools="Tools";window.L.tr.nav.
       var dt = new Date(); dt.setDate(dt.getDate() - d);
       var e = shiftData[dayKey(dt)] || {};
       labels.push(wd[dt.getDay() === 0 ? 6 : dt.getDay() - 1]);
-      vals.push((e.absence || e.halfAbsence || e.sick) ? 0 : Math.round((Number(e.hours) || 0) * hourly * (Number(e.rate) || 1)));
+      vals.push((e.absence || e.sick) ? 0 : Math.round((Number(e.hours) || 0) * hourly * (Number(e.rate) || 1)));
     }
     return { labels: labels, values: vals };
   }
@@ -6613,7 +6512,7 @@ window.L.de.nav.tools="Werkzeuge";window.L.en.nav.tools="Tools";window.L.tr.nav.
       charts.week.update();
     }
     if (charts.fin) {
-      var remaining = Math.round(Math.max(0, tot.net - tot.expenses));
+      var remaining = Math.round(Math.max(0, tot.cashIncome - tot.expenses));
       charts.fin.data.datasets[0].data = [remaining, Math.round(tot.expenses)];
       charts.fin.data.labels = [t('home.remaining'), t('home.expense')];
       charts.fin.options.plugins.legend.labels.color = col.text;
@@ -6702,6 +6601,7 @@ window.L.de.nav.tools="Werkzeuge";window.L.en.nav.tools="Tools";window.L.tr.nav.
     renderTools('');
     var ed = document.getElementById('expDate');
     if (ed && !ed.value) ed.value = dayKey(new Date());
+    document.getElementById('advDate32').value=dayKey(new Date());document.getElementById('advMonth32').value=selectedMonthKey();
     checkRegistration();
     renderProfile();
     renderCalendar();
@@ -6931,7 +6831,7 @@ window.L.de.nav.tools="Werkzeuge";window.L.en.nav.tools="Tools";window.L.tr.nav.
     var sumNet = 0, sumOt = 0, sumH = 0, sumBase = 0, sumAbs = 0, rows = '';
     for (var m = 0; m < 12; m++) {
       var tot = monthTotals(monthKey(y, m));
-      sumNet += tot.net; sumOt += tot.otPay; sumH += tot.otHours; sumBase += tot.salary; sumAbs += tot.absDays * tot.daily;
+      sumNet += tot.net; sumOt += tot.otPay; sumH += tot.otHours; sumBase += tot.salary; sumAbs += tot.absenceDeduction;
       var cur = (y === new Date().getFullYear() && m === new Date().getMonth());
       rows += '<tr class="' + (cur ? 'bg-emerald-500/10' : '') + '">' +
         '<td class="py-[7px] text-[10px] font-bold text-gray-300">' + trMonthShort(m) + (cur ? ' <span class="text-[7px] text-emerald-400">●</span>' : '') + '</td>' +
@@ -7375,7 +7275,7 @@ window.L.de.nav.tools="Werkzeuge";window.L.en.nav.tools="Tools";window.L.tr.nav.
       '<p class="mt-3 text-[15px] font-black text-white">Mesai Shift</p>' +
       '<p class="text-[10px] font-bold text-emerald-400 tracking-wide">Geliştirici: Şerif · Mesayi Takip</p>' +
       '<p class="text-[10px] text-gray-400 leading-relaxed mt-2">Vardiya, fazla mesai, cüzdan ve 15 maaş aracını tek yerde toplayan çevrimdışı mesai asistanı.</p>' +
-      '<div class="flex items-center justify-center gap-2 mt-3 flex-wrap text-[9px] font-black text-gray-400"><span class="px-2 py-1 rounded-lg bg-black/60 border border-gray-800">v3.1.1</span><span class="px-2 py-1 rounded-lg bg-black/60 border border-gray-800">2026</span><span class="px-2 py-1 rounded-lg bg-emerald-500/10 border border-emerald-600/40 text-emerald-300">Yapay zeka ile geliştirildi</span></div></div>' +
+      '<div class="flex items-center justify-center gap-2 mt-3 flex-wrap text-[9px] font-black text-gray-400"><span class="px-2 py-1 rounded-lg bg-black/60 border border-gray-800">v3.2.0</span><span class="px-2 py-1 rounded-lg bg-black/60 border border-gray-800">2026</span><span class="px-2 py-1 rounded-lg bg-emerald-500/10 border border-emerald-600/40 text-emerald-300">Yapay zeka ile geliştirildi</span></div></div>' +
       tCard(tRow('Geliştirici', 'Şerif', 'text-emerald-300') + tRow('Ürün', term('product'), 'text-gray-200') + tRow('E-posta', '<a href="mailto:mesaishift@gmail.com" class="text-emerald-300 underline">mesaishift@gmail.com</a>', 'text-gray-100') + tRow('Platform', 'Web · PWA (iOS / Android)', 'text-gray-200') + tRow('Web adresi', '<a href="https://mesaishift-9asj.vercel.app" target="_blank" class="text-emerald-300 underline">mesaishift-9asj.vercel.app</a>', 'text-gray-100') + tRow('Veri konumu', 'Yalnızca cihazınız', 'text-blue-300'), 'border-gray-800') +
       tNote('Mesai Shift’in tasarımı, kodu ve içerikleri yapay zeka destekli araçlarla geliştirilmiştir. Uygulama çalışırken hiçbir veri sunucuya veya yapay zeka servisine gönderilmez.');
   }
@@ -7453,7 +7353,7 @@ window.L.de.nav.tools="Werkzeuge";window.L.en.nav.tools="Tools";window.L.tr.nav.
     var body = (txtEl && txtEl.value.trim()) || '';
     if (!body) { showToast('Önce mesajını yaz.', true); return; }
     toolState.fbText = body;
-    window.location.href = 'mailto:mesaishift@gmail.com?subject=' + encodeURIComponent('[Mesai Shift] ' + sub) + '&body=' + encodeURIComponent(body + '\n\n---\nMesai Shift v3.1.1');
+    window.location.href = 'mailto:mesaishift@gmail.com?subject=' + encodeURIComponent('[Mesai Shift] ' + sub) + '&body=' + encodeURIComponent(body + '\n\n---\nMesai Shift v3.2.0');
     showToast('E-posta taslağı hazırlandı');
   }
 
@@ -7527,14 +7427,23 @@ window.L.de.nav.tools="Werkzeuge";window.L.en.nav.tools="Tools";window.L.tr.nav.
     renderProfile(); showToast(t('toast.saved')); return true;
   }
   window.saveEmploymentStart = saveEmploymentStart;
-  function syncAbsenceSelection(kind, checked) {
-    if (!checked) return;
-    ['chkAbsence','chkHalfAbsence','chkSick'].forEach(function(id){
-      if (id !== kind) document.getElementById(id).checked = false;
-    });
+  function syncHourlyAbsenceInput(){
+    var raw=document.getElementById('inAbsenceHours').value.trim();
+    var hasValue=raw!=='' && Number(raw.replace(',', '.'))!==0;
+    document.getElementById('chkHourlyAbsence').checked=hasValue;
+    if(hasValue)syncAbsenceSelection('chkHourlyAbsence',true);
+    else syncAbsenceSelection('',false);
+  }
+  window.syncHourlyAbsenceInput=syncHourlyAbsenceInput;
+  function syncAbsenceSelection(kind,checked) {
+    if(checked)['chkAbsence','chkHalfAbsence','chkSick','chkHourlyAbsence'].forEach(function(id){if(id!==kind)document.getElementById(id).checked=false;});
+    if((checked && kind && kind!=='chkHourlyAbsence') || (kind==='chkHourlyAbsence'&&!checked))document.getElementById('inAbsenceHours').value='';
+    document.getElementById('hourAbsenceFields').classList.remove('hidden');
+    var blocked=document.getElementById('chkAbsence').checked||document.getElementById('chkSick').checked;
+    document.getElementById('inDayHours').disabled=blocked;document.getElementById('overtimeUnavailable').classList.toggle('hidden',!blocked);
   }
   window.syncAbsenceSelection = syncAbsenceSelection;
-  function absenceWeight(entry) { return entry.absence ? 1 : entry.halfAbsence ? 0.5 : 0; }
+  function absenceWeight(e){return entryAbsenceHours(e)/7.5;}
 
   function validateBackup(d) {
     if (!d || typeof d !== 'object' || Array.isArray(d) || (!d.shifts && !d.expenses && !d.profile && !d.actuals)) throw new Error('invalid');
@@ -7562,7 +7471,10 @@ window.L.de.nav.tools="Werkzeuge";window.L.en.nav.tools="Tools";window.L.tr.nav.
     if (d.shifts) { record(d.shifts); Object.keys(d.shifts).forEach(function(k){
       date(k); var e=d.shifts[k]; record(e);
       if (e.hours !== undefined) number(e.hours,0,24);
-      if (e.rate !== undefined) number(e.rate,0,5);
+      if(e.rate!==undefined)number(e.rate,0.5,5);
+      if(e.absenceHours!==undefined)number(e.absenceHours,0,24);
+      if((e.absence||e.halfAbsence||e.sick)&&(Number(e.absenceHours)||0)>0)throw new Error('states');
+      if((Number(e.hours)||0)+(e.halfAbsence?3.75:(Number(e.absenceHours)||0))>24)throw new Error('hours');
       ['absence','halfAbsence','sick'].forEach(function(k){if (e[k] !== undefined && typeof e[k] !== 'boolean') throw new Error('boolean');});
       if ([e.absence,e.halfAbsence,e.sick].filter(Boolean).length > 1) throw new Error('states');
     }); }
@@ -7572,6 +7484,8 @@ window.L.de.nav.tools="Werkzeuge";window.L.en.nav.tools="Tools";window.L.tr.nav.
       });
     }
     if (d.actuals) { record(d.actuals); Object.keys(d.actuals).forEach(function(k){if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(k)) throw new Error('month'); number(d.actuals[k],0,1e12);}); }
+    if(d.advances!==undefined){if(!Array.isArray(d.advances)||d.advances.length>20000)throw new Error('advances');d.advances.forEach(function(x){record(x);date(x.date);string(x.month,7);if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(x.month))throw new Error('month');number(x.amount,0.01,1e12);if(x.note!==undefined)string(x.note,300);});}
+    if(d.calibrations!==undefined){record(d.calibrations);Object.keys(d.calibrations).forEach(function(k){if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(k))throw new Error('month');var c=d.calibrations[k];record(c);number(c.amount,-1e12,1e12);number(c.actual,0,1e12);string(c.basis,200);if(!/^-?[0-9.]+\|-?[0-9.]+\|-?[0-9.]+\|-?[0-9.]+$/.test(c.basis))throw new Error('basis');string(c.at,40);});}
     if (d.isg) { record(d.isg); Object.keys(d.isg).forEach(function(k){if(typeof d.isg[k] !== 'boolean')throw new Error('isg');}); }
     if (d.lang !== undefined && LANGS.indexOf(d.lang) === -1) throw new Error('lang');
     if (d.theme !== undefined && ['dark','light'].indexOf(d.theme) === -1) throw new Error('theme');
@@ -7591,11 +7505,10 @@ window.L.de.nav.tools="Werkzeuge";window.L.en.nav.tools="Tools";window.L.tr.nav.
     wrapper.className='release-overlay'; wrapper.setAttribute('role','dialog'); wrapper.setAttribute('aria-modal','true');
     wrapper.setAttribute('aria-labelledby','releaseTitle');
     var box=document.createElement('section'); box.className='release-box';
-    var h=document.createElement('h2'); h.id='releaseTitle'; h.textContent=t('release.title');
+    var h=document.createElement('h2'); h.id='releaseTitle'; h.textContent=v32('releaseTitle');
     var version=document.createElement('p'); version.textContent='Mesai Shift v'+APP_VERSION;
     var list=document.createElement('ul');
-    var items=t('release.items'); if(!Array.isArray(items))items=[];
-    items=items.slice();items.unshift(lang==='de' ? 'Der Fehler beim Starten wurde behoben; die Anwendung ist wieder in einer Datei enthalten.' : lang==='en' ? 'Fixed startup loading; the app is self-contained again.' : 'Yükleme ekranında takılma düzeltildi; uygulama yeniden tek dosyada çalışıyor.');
+    var items=v32('releaseItems');
     items.forEach(function(v){var li=document.createElement('li');li.textContent=v;list.appendChild(li);});
     var close=document.createElement('button');close.type='button';close.textContent=t('release.close');
     var previousFocus=document.activeElement;
@@ -7607,7 +7520,7 @@ window.L.de.nav.tools="Werkzeuge";window.L.en.nav.tools="Tools";window.L.tr.nav.
       if(ev.key==='Escape'){ev.preventDefault();close.click();}
       if(ev.key==='Tab'){ev.preventDefault();close.focus();}
     });
-    box.append(h,version,list,close);wrapper.appendChild(box);document.body.appendChild(wrapper);close.focus();
+    box.append(h,version,list,close);wrapper.appendChild(box);document.body.appendChild(wrapper);writeText('sp_release_seen',APP_VERSION);close.focus();
   }
   window.showReleaseNotes = showReleaseNotes;
   window.addEventListener('load',function(){
@@ -7615,6 +7528,113 @@ window.L.de.nav.tools="Werkzeuge";window.L.en.nav.tools="Tools";window.L.tr.nav.
       if(readText('sp_registered','')==='true' && readText('sp_lock','')!=='1')showReleaseNotes(false);
     },1800);
   });
+
+  var V32={"tr": {"advances": "Avans takibi", "advanceReceived": "Bu ay alınan avans", "advanceDeducted": "Maaştan mahsup", "remainingPay": "Ay sonu kalan maaş", "deductionMonth": "Mahsup ayı", "date": "Alındığı tarih", "amount": "Avans tutarı (₺)", "note": "Not (isteğe bağlı)", "addAdvance": "Avans kaydet", "noAdvances": "Bu ay için avans kaydı yok.", "delete": "Sil", "deleteAdvance": "Bu avans kaydı silinsin mi? Kalibrasyon etkilenebilir.", "advanceHint": "Avans gider değildir. Seçtiğiniz mahsup ayında maaştan düşer; alındığı ayın toplam nakit girişinde ayrıca sayılır.", "hourShort": "sa", "hourAbsence": "Saatlik devamsızlık", "absence": "Devamsızlık", "overtime": "Fazla mesai", "invalidHours": "Saatleri kontrol edin: 0–24 saat, toplam en fazla 24. Saatlik devamsızlık sıfırdan büyük olmalıdır.", "invalidAdvance": "Tarih, mahsup ayı ve pozitif avans tutarını kontrol edin.", "hourHint": "Normal saat ücreti = aylık net maaş / 225. Yarım gün = 3,75 saat. Saatlik devamsızlık kesintisi saat × normal saat ücretidir.", "mixedHint": "Yarım gün veya saatlik devamsızlıkta, aynı gün yaptığınız fazla mesaiyi yukarıya ayrı yazabilirsiniz.", "blocked": "Tam gün devamsızlık / rapor seçildiğinde mesai kaydedilmez.", "absenceHours": "Kaç saat devamsızlık yaptınız?", "hourEntryHint": "Saati doğrudan yazın: 2 veya 2,5 (2 saat 30 dakika). Kutucuk otomatik seçilir. Silmek için alanı boş bırakın veya 0 yazın.", "baseSalary": "Temel maaş", "adjustment": "Bu ay kalibrasyonu", "stale": "Maaş, mesai, devamsızlık veya avans değişti. Eski kalibrasyon devre dışı; yeniden karşılaştırıp kalibre edin.", "calibrationHint": "Gerçek ödeme ile hesap arasında fark var. Farkı yalnızca bu ay için onaylayarak kalibre edebilirsiniz.", "calibrated": "Bu ay kalibre edildi. Temel maaş değişmedi.", "matches": "Hesaplanan ve alınan ödeme eşleşiyor.", "compareHint": "Ay sonunda elinize geçen kalan maaşı yazın; avansı tekrar eklemeyin. Hesap = temel maaş + mesai − devamsızlık − mahsup edilen avans. Kalibrasyon sadece seçili ay için fark düzeltmesidir; bordro/vergi oranlarını değiştirmez.", "comparisonSaved": "Gerçek maaş kaydedildi ve karşılaştırıldı.", "confirmCalibration": "Bu ayın kalan maaşı gerçek ödemeyle eşleştirilsin mi? Temel maaş ve diğer aylar değişmez. Fark:", "applyCalibration": "Bu ayı kalibre et", "removeCalibration": "Kalibrasyonu kaldır", "clearComparison": "Karşılaştırmayı sil", "encryptedExport": "Şifreli yedek oluştur", "encryptedImport": "Şifreli yedeği aç", "backupHint": "AES-256-GCM şifreli yedek. En az 10 karakterlik güçlü bir parola seçin. Parola kaydedilmez; unutulursa yedek kurtarılamaz. Cihazdaki yerel kayıtlar bu işlemle şifrelenmez.", "password": "Yedek parolası", "passwordConfirm": "Parola tekrar", "run": "Devam et", "cancel": "Kapat", "plainExport": "Şifresiz JSON yedek (uyarıyla)", "plainWarning": "Bu yedek şifresizdir ve kişisel/maaş bilgilerinizi açık içerir. Yine de oluşturulsun mu?", "passwordInvalid": "Parola 10–128 karakter olmalı ve tekrar alanıyla eşleşmelidir.", "wrongPassword": "Parola yanlış, yedek değiştirilmiş veya dosya geçersiz. Hiçbir kayıt değiştirilmedi.", "backupFailed": "Yedek oluşturulamadı. Parola ve tarayıcı desteğini kontrol edin.", "cryptoUnavailable": "Bu tarayıcıda güvenli şifreleme kullanılamıyor. Chrome/Safari ile açın; şifresiz yedeğe otomatik geçilmez.", "processing": "Güvenli işlem yapılıyor…", "confirmImport": "Yedekte bulunan veriler mevcut ilgili kayıtların üzerine yazılacak. Devam edilsin mi?", "securityTitle": "Veri güvenliği", "securityHint": "Yeni PIN'ler 6–8 haneli; mevcut PIN'ler korunur. Uygulama arka plana geçince kilit devreye girer (kilit açık ise). Şifreli yedekleme ve güvenlik başlıkları vardır; cihazdaki kayıtlar şifreli değildir. Cihaz kilidi kullanın.", "releaseTitle": "3.2.2 ile gelen yenilikler", "releaseItems": ["Avans alma ve maaştan mahsup takibi eklendi.", "Yarım gün / saatlik devamsızlık ile aynı gün fazla mesai birlikte kaydedilebilir.", "Saatlik devamsızlık ve kesinti hesabı eklendi.", "Ay sonu gerçek maaş karşılaştırması ve sadece o aya özel kalibrasyon eklendi.", "Şifreli yedekleme, daha güçlü yeni PIN ve arka plan kilidi eklendi.", "Tek dosya açılış korundu. Bu bilgilendirme otomatik olarak yalnızca bir kez gösterilir."]}, "en": {"advances": "Salary advances", "advanceReceived": "Advances received this month", "advanceDeducted": "Payroll deduction", "remainingPay": "Remaining month-end salary", "deductionMonth": "Deduction month", "date": "Date received", "amount": "Advance amount (₺)", "note": "Note (optional)", "addAdvance": "Save advance", "noAdvances": "No advances for this month.", "delete": "Delete", "deleteAdvance": "Delete this advance? Calibration may be affected.", "advanceHint": "An advance is not an expense. It reduces pay in its deduction month and counts in cash received in the month it was taken.", "hourShort": "h", "hourAbsence": "Hourly absence", "absence": "Absence", "overtime": "Overtime", "invalidHours": "Enter valid hours (0–24; total up to 24). Hourly absence must be greater than zero.", "invalidAdvance": "Check the date, deduction month and positive amount.", "hourHint": "Regular hourly rate = monthly net salary / 225. Half day = 3.75 hours. Hourly absence deduction = hours × regular hourly rate.", "mixedHint": "For half-day or hourly absence, enter overtime worked that day separately above.", "blocked": "Overtime is not recorded for full-day absence or sick leave.", "absenceHours": "How many hours were you absent?", "hourEntryHint": "Type hours directly: 2 or 2.5 (2 hours 30 minutes). The checkbox is selected automatically. Clear the field or enter 0 to remove hourly absence.", "baseSalary": "Base salary", "adjustment": "This month's adjustment", "stale": "Salary, shifts, absence or advances changed. Previous calibration is inactive; compare and calibrate again.", "calibrationHint": "Actual pay differs from the calculation. Approve an adjustment for this month only.", "calibrated": "This month is calibrated. Base salary is unchanged.", "matches": "Calculated and actual payments match.", "compareHint": "Enter the final payment received, excluding advances already received. Formula: base salary + overtime − absence − advances deducted. Calibration adjusts this month only, not tax or payroll rates.", "comparisonSaved": "Actual pay saved and compared.", "confirmCalibration": "Match this month's remaining salary to the payment received? Base salary and other months will not change. Difference:", "applyCalibration": "Calibrate this month", "removeCalibration": "Remove calibration", "clearComparison": "Clear comparison", "encryptedExport": "Create encrypted backup", "encryptedImport": "Unlock encrypted backup", "backupHint": "AES-256-GCM encrypted backup. Choose a strong password of at least 10 characters. It is not stored and cannot be recovered. This does not encrypt records stored on your device.", "password": "Backup password", "passwordConfirm": "Repeat password", "run": "Continue", "cancel": "Close", "plainExport": "Unencrypted JSON (with warning)", "plainWarning": "This unencrypted file exposes your personal and salary data. Create it anyway?", "passwordInvalid": "Password must have 10–128 characters and match confirmation.", "wrongPassword": "Wrong password, altered backup or invalid file. No records were changed.", "backupFailed": "Backup could not be created.", "cryptoUnavailable": "Secure encryption is unavailable. Open in Chrome/Safari; no automatic unencrypted fallback.", "processing": "Secure processing…", "confirmImport": "The backup will replace matching existing records. Continue?", "securityTitle": "Data security", "securityHint": "New PINs use 6–8 digits; existing PINs still work. When lock is enabled, the app locks on going into the background. Encrypted backups and security headers are available; local device records are not encrypted.", "releaseTitle": "What's new in 3.2.2", "releaseItems": ["Salary advances and deduction tracking.", "Overtime can coexist with half-day or hourly absence on the same day.", "Hourly absence with deduction calculation.", "Actual month-end pay comparison and month-specific calibration.", "Encrypted backups, stronger new PINs and background locking.", "Single-file startup retained. This notice appears automatically only once."]}, "de": {"advances": "Gehaltsvorschüsse", "advanceReceived": "Diesen Monat erhalten", "advanceDeducted": "Gehaltsverrechnung", "remainingPay": "Verbleibende Monatszahlung", "deductionMonth": "Verrechnungsmonat", "date": "Erhalten am", "amount": "Vorschuss (₺)", "note": "Notiz (optional)", "addAdvance": "Vorschuss speichern", "noAdvances": "Keine Vorschüsse für diesen Monat.", "delete": "Löschen", "deleteAdvance": "Vorschuss löschen? Die Kalibrierung kann betroffen sein.", "advanceHint": "Ein Vorschuss ist keine Ausgabe. Er vermindert die Zahlung im Verrechnungsmonat und zählt zum Geldeingang im Empfangsmonat.", "hourShort": "Std.", "hourAbsence": "Stundenweise Abwesenheit", "absence": "Abwesenheit", "overtime": "Überstunden", "invalidHours": "Gültige Stunden eingeben (0–24; zusammen höchstens 24). Stundenweise Abwesenheit muss größer als null sein.", "invalidAdvance": "Datum, Verrechnungsmonat und positiven Betrag prüfen.", "hourHint": "Normaler Stundensatz = monatliches Nettogehalt / 225. Halber Tag = 3,75 Stunden. Abzug = Fehlstunden × normaler Stundensatz.", "mixedHint": "Bei halbtägiger oder stundenweiser Abwesenheit Überstunden desselben Tages oben separat erfassen.", "blocked": "Bei ganztägiger Abwesenheit oder Krankmeldung werden keine Überstunden erfasst.", "absenceHours": "Wie viele Stunden waren Sie abwesend?", "hourEntryHint": "Stunden direkt eingeben: 2 oder 2,5 (2 Stunden 30 Minuten). Das Kästchen wird automatisch aktiviert. Feld leeren oder 0 eingeben, um Fehlstunden zu entfernen.", "baseSalary": "Grundgehalt", "adjustment": "Monatskorrektur", "stale": "Gehaltsdaten oder Vorschüsse geändert. Alte Kalibrierung ist inaktiv; erneut vergleichen und kalibrieren.", "calibrationHint": "Tatsächliche Zahlung weicht ab. Korrektur nur für diesen Monat bestätigen.", "calibrated": "Dieser Monat ist kalibriert. Grundgehalt bleibt unverändert.", "matches": "Berechnete und tatsächliche Zahlung stimmen überein.", "compareHint": "Abschließende Monatszahlung ohne bereits erhaltene Vorschüsse eingeben. Berechnung: Grundgehalt + Überstunden − Abwesenheit − Vorschüsse. Die Korrektur gilt nur für diesen Monat, nicht für Steuer- oder Abrechnungssätze.", "comparisonSaved": "Zahlung gespeichert und verglichen.", "confirmCalibration": "Monatszahlung an tatsächlichen Empfang anpassen? Grundgehalt und andere Monate bleiben unverändert. Differenz:", "applyCalibration": "Diesen Monat kalibrieren", "removeCalibration": "Kalibrierung entfernen", "clearComparison": "Vergleich löschen", "encryptedExport": "Verschlüsseltes Backup erstellen", "encryptedImport": "Verschlüsseltes Backup öffnen", "backupHint": "AES-256-GCM-Backup. Starkes Passwort mit mindestens 10 Zeichen wählen. Das Passwort wird nicht gespeichert und kann nicht wiederhergestellt werden. Lokale Gerätedaten werden dadurch nicht verschlüsselt.", "password": "Backup-Passwort", "passwordConfirm": "Passwort wiederholen", "run": "Weiter", "cancel": "Schließen", "plainExport": "Unverschlüsseltes JSON (mit Warnung)", "plainWarning": "Diese Datei enthält persönliche Daten und Gehalt unverschlüsselt. Trotzdem erstellen?", "passwordInvalid": "Passwort muss 10–128 Zeichen enthalten und übereinstimmen.", "wrongPassword": "Falsches Passwort, verändertes Backup oder ungültige Datei. Keine Daten geändert.", "backupFailed": "Backup konnte nicht erstellt werden.", "cryptoUnavailable": "Sichere Verschlüsselung nicht verfügbar. In Chrome/Safari öffnen; kein automatisches unverschlüsseltes Backup.", "processing": "Sichere Verarbeitung…", "confirmImport": "Passende vorhandene Daten werden durch das Backup ersetzt. Fortfahren?", "securityTitle": "Datensicherheit", "securityHint": "Neue PINs haben 6–8 Ziffern; bestehende PINs funktionieren weiter. Mit aktivierter Sperre wird die App beim Wechsel in den Hintergrund gesperrt. Verschlüsselte Backups sind verfügbar; lokale Gerätedaten sind nicht verschlüsselt.", "releaseTitle": "Neu in 3.2.2", "releaseItems": ["Gehaltsvorschüsse und Verrechnung.", "Überstunden und halbtägige/stundenweise Abwesenheit am selben Tag.", "Stundenweise Abwesenheit mit Abzug.", "Vergleich der Monatszahlung und monatsbezogene Kalibrierung.", "Verschlüsselte Backups, stärkere neue PINs und Hintergrundsperre.", "Einzeldatei bleibt erhalten. Dieser Hinweis erscheint automatisch nur einmal."]}};
+  function v32(key){return (V32[lang]||V32.en)[key]||V32.tr[key]||key;}
+  function entryAbsenceHours(e) {
+    if(e.absence)return 7.5;
+    if(e.halfAbsence)return 3.75;
+    if(e.sick)return 0;
+    return Math.max(0,Math.min(24,Number(e.absenceHours)||0));
+  }
+  function entryOvertimeHours(e){return (e.absence || e.sick) ? 0 : Math.max(0,Math.min(24,Number(e.hours)||0));}
+  function roundCash(n){return Math.round((Number(n)||0)*100)/100;}
+  function monthBasis(m){return [m.salary,m.otPay,m.absenceDeduction,m.advanceDeduction].map(roundCash).join('|');}
+
+
+
+
+
+
+
+
+  function applyCalibration(){
+    var mk=selectedMonthKey(),m=monthTotals(mk);if(m.actual===null)return;
+    var delta=roundCash(m.actual-m.rawPay);if(!confirm(v32('confirmCalibration')+'\n'+monthLabel(mk)+' · '+signedMoney(delta)))return;
+    var next=Object.assign({},calibrations);next[mk]={amount:delta,basis:monthBasis(m),actual:m.actual,at:new Date().toISOString()};
+    if(!writeJSON('sp_calibrations',next))return;calibrations=next;updateAll();showToast(v32('calibrated'));
+  }
+  function removeCalibration(){var next=Object.assign({},calibrations);delete next[selectedMonthKey()];if(writeJSON('sp_calibrations',next)){calibrations=next;updateAll();}}
+  function clearComparison(){var next=Object.assign({},actuals);delete next[selectedMonthKey()];if(writeJSON('sp_actuals',next)){actuals=next;removeCalibration();}}
+  function renderAdvances(){
+    var m=monthTotals(selectedMonthKey()),list=document.getElementById('advanceList32');if(!list)return;
+    document.getElementById('advanceTotals32').textContent=v32('advanceReceived')+' '+(masked?'🔒':money(m.advanceReceived))+' · '+v32('advanceDeducted')+' '+(masked?'🔒':money(m.advanceDeduction))+' · '+v32('remainingPay')+' '+(masked?'🔒':money(m.net));
+    list.textContent='';advances.map(function(x,i){return {x:x,i:i};}).filter(function(o){return o.x.date.slice(0,7)===selectedMonthKey()||o.x.month===selectedMonthKey();}).sort(function(a,b){return b.x.date.localeCompare(a.x.date);}).forEach(function(o){
+      var row=document.createElement('div');row.className='record32';var label=document.createElement('strong');label.textContent=dateLabel(o.x.date)+' · '+(masked?'🔒':money(o.x.amount));
+      var note=document.createElement('span');note.textContent=(o.x.note||'')+' · '+v32('deductionMonth')+' '+monthLabel(o.x.month);
+      var del=document.createElement('button');del.type='button';del.className='danger32';del.textContent=v32('delete');del.addEventListener('click',function(){deleteAdvance(o.i);});row.append(label,note,del);list.appendChild(row);
+    });
+    if(!list.childNodes.length)list.textContent=v32('noAdvances');
+  }
+  function addAdvance(ev){
+    if(ev)ev.preventDefault();var date=document.getElementById('advDate32').value,month=document.getElementById('advMonth32').value,amount=parseMoney(document.getElementById('advAmount32').value),note=document.getElementById('advNote32').value.trim();
+    if(!date||!validEmploymentDate(date)||!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)||!isFinite(amount)||amount<=0||amount>1e12||note.length>300){showToast(v32('invalidAdvance'),true);return;}
+    var next=advances.concat([{date:date,month:month,amount:roundCash(amount),note:note}]);if(!writeJSON('sp_advances',next))return;advances=next;
+    document.getElementById('advAmount32').value='';document.getElementById('advNote32').value='';updateAll();showToast(t('toast.saved'));
+  }
+  function deleteAdvance(i){if(!confirm(v32('deleteAdvance')))return;var next=advances.filter(function(_,n){return n!==i;});if(writeJSON('sp_advances',next)){advances=next;updateAll();}}
+  function syncAdvanceDate(){var d=document.getElementById('advDate32').value;if(d)document.getElementById('advMonth32').value=d.slice(0,7);}
+
+  function backupPayload(){return {app:'Mesai Shift',version:3,exportedAt:new Date().toISOString(),lang:lang,theme:theme,masked:masked,salary:salary,profile:profile,shifts:shiftData,expenses:expenses,actuals:actuals,advances:advances,calibrations:calibrations,isg:readJSON('sp_isg',{}),avatar:readText('sp_avatar',''),bg:readText('sp_bg',''),startDate:profile.startDate||''};}
+  var pendingEncryptedBackup=null,secureBusy=false;
+
+  function openSecureBackup(mode){
+    var modal=document.getElementById('secureBackup32');modal.dataset.mode=mode;
+    document.getElementById('secureBackupTitle32').textContent=v32(mode==='export'?'encryptedExport':'encryptedImport');
+    document.getElementById('secureBackupPassword32').value='';document.getElementById('secureBackupConfirm32').value='';
+    document.getElementById('secureConfirmBox32').classList.toggle('hidden',mode!=='export');document.getElementById('plainBackup32').classList.toggle('hidden',mode!=='export');
+    document.getElementById('secureBackupError32').textContent='';modal.classList.remove('hidden');document.getElementById('secureBackupPassword32').focus();
+  }
+  function closeSecureBackup(){if(secureBusy)return;document.getElementById('secureBackupPassword32').value='';document.getElementById('secureBackupConfirm32').value='';pendingEncryptedBackup=null;document.getElementById('secureBackup32').classList.add('hidden');}
+  function toB64(bytes){var s='';for(var i=0;i<bytes.length;i++)s+=String.fromCharCode(bytes[i]);return btoa(s);}
+  function fromB64(s){if(typeof s!=='string'||s.length>24e6||!/^[A-Za-z0-9+/]*={0,2}$/.test(s)||s.length%4)throw new Error('envelope');var a=atob(s),b=new Uint8Array(a.length);for(var i=0;i<a.length;i++)b[i]=a.charCodeAt(i);return b;}
+  async function deriveBackupKey(password,salt){var material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:250000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+  function downloadJSON(data,name){var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(url);a.remove();},1500);}
+  async function runSecureBackup(ev){
+    if(ev)ev.preventDefault();if(secureBusy)return;
+    var mode=document.getElementById('secureBackup32').dataset.mode,password=document.getElementById('secureBackupPassword32').value,confirmPassword=document.getElementById('secureBackupConfirm32').value,error=document.getElementById('secureBackupError32');
+    if(!crypto.subtle){error.textContent=v32('cryptoUnavailable');return;}
+    if(mode==='export'&&(password.length<10||password.length>128||password!==confirmPassword)){error.textContent=v32('passwordInvalid');return;}
+    if(!password||password.length>128){error.textContent=v32('passwordInvalid');return;}
+    secureBusy=true;document.getElementById('secureBackupRun32').disabled=true;error.textContent=v32('processing');
+    try{
+      if(mode==='export'){
+        var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await deriveBackupKey(password,salt),plain=new TextEncoder().encode(JSON.stringify(backupPayload()));
+        var cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,plain);
+        downloadJSON({app:'Mesai Shift',encrypted:true,format:1,kdf:'PBKDF2-SHA256',iterations:250000,cipher:'AES-256-GCM',salt:toB64(salt),iv:toB64(iv),data:toB64(new Uint8Array(cipher))},'mesaishift-sifreli-yedek-'+dayKey(new Date())+'.json');
+      }else{
+        var env=pendingEncryptedBackup,salt=fromB64(env.salt),iv=fromB64(env.iv),cipher=fromB64(env.data);if(salt.length!==16||iv.length!==12||cipher.length<16)throw new Error('envelope');
+        var key=await deriveBackupKey(password,salt),plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:iv},key,cipher),data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(plain));
+        restoreValidated(data);
+      }
+      secureBusy=false;closeSecureBackup();showToast(t(mode==='export'?'toast.backupOk':'toast.restoreOk'));
+      if(mode==='import')setTimeout(function(){location.reload();},800);
+    }catch(e){error.textContent=v32(mode==='import'?'wrongPassword':'backupFailed');}
+    finally{secureBusy=false;document.getElementById('secureBackupRun32').disabled=false;password='';}
+  }
+  function exportPlainBackup(){if(!confirm(v32('plainWarning')))return;downloadJSON(backupPayload(),'mesaishift-yedek-'+dayKey(new Date())+'.json');closeSecureBackup();}
+  function restoreValidated(data){
+    var d=validateBackup(data);if(d.startDate&&d.profile&&!d.profile.startDate)d.profile.startDate=d.startDate;
+    var writes={sp_registered:'true'};
+    var objects={profile:'sp_profile',shifts:'sp_shifts',expenses:'sp_expenses',actuals:'sp_actuals',isg:'sp_isg',advances:'sp_advances',calibrations:'sp_calibrations'};
+    Object.keys(objects).forEach(function(k){if(d[k]!==undefined)writes[objects[k]]=JSON.stringify(d[k]);});
+    if(d.salary!==undefined)writes.sp_salary=String(d.salary);
+    ['lang','theme','avatar','bg','masked'].forEach(function(k){if(d[k]!==undefined)writes['sp_'+k]=String(d[k]);});
+    var before={};Object.keys(writes).forEach(function(k){before[k]=localStorage.getItem(k);});
+    try{Object.keys(writes).forEach(function(k){localStorage.setItem(k,writes[k]);});}
+    catch(e){Object.keys(before).forEach(function(k){try{if(before[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,before[k]);}catch(ignore){}});throw e;}
+  }
+
+
+  window.addAdvance=addAdvance;
+  window.deleteAdvance=deleteAdvance;
+  window.syncAdvanceDate=syncAdvanceDate;
+  window.applyCalibration=applyCalibration;
+  window.removeCalibration=removeCalibration;
+  window.clearComparison=clearComparison;
+  window.closeSecureBackup=closeSecureBackup;
+  window.runSecureBackup=runSecureBackup;
+  window.exportPlainBackup=exportPlainBackup;
 
   window.calcPayslip = calcPayslip;
   window.toolNgMode = toolNgMode;
@@ -7631,6 +7651,8 @@ window.L.de.nav.tools="Werkzeuge";window.L.en.nav.tools="Tools";window.L.tr.nav.
 
   function msBootDone(){
     window.__spReady = true;
+    var oldFail = document.getElementById('spFail');
+    if (oldFail && oldFail.parentNode) oldFail.parentNode.removeChild(oldFail);
     var b = document.getElementById('spBoot');
     if (b && b.parentNode) { b.style.transition = 'opacity .3s'; b.style.opacity = '0'; setTimeout(function(){ if (b.parentNode) b.parentNode.removeChild(b); }, 320); }
   }
@@ -7849,13 +7871,14 @@ document.addEventListener('DOMContentLoaded',function(){
 })();
 
 </script>
-<div id="lockScreen" style="display:none;position:fixed;inset:0;z-index:120;align-items:center;justify-content:center;padding:24px;background-color:#040c09;background-image:radial-gradient(760px 520px at 50% 0%, rgba(16,185,129,.26), rgba(4,12,9,0) 66%)">
+<div id="secureBackup32" class="overlay32 hidden" role="dialog" aria-modal="true" aria-labelledby="secureBackupTitle32"><div class="panel32 dialog32"><h3 id="secureBackupTitle32"></h3><p data-v32="backupHint"></p><form class="form32" data-ms-submit="runSecureBackup(event)"><div><label for="secureBackupPassword32" data-v32="password"></label><input id="secureBackupPassword32" type="password" maxlength="128" autocomplete="new-password" required></div><div id="secureConfirmBox32"><label for="secureBackupConfirm32" data-v32="passwordConfirm"></label><input id="secureBackupConfirm32" type="password" maxlength="128" autocomplete="new-password"></div><p id="secureBackupError32" role="status" class="text-red-300"></p><button id="secureBackupRun32" class="btn32" data-v32="run" type="submit"></button><button class="btn32 secondary32" data-v32="cancel" type="button" data-ms-click="closeSecureBackup()"></button><button id="plainBackup32" class="danger32" data-v32="plainExport" type="button" data-ms-click="exportPlainBackup()"></button></form></div></div>
+<div id="lockScreen" style="display:none;position:fixed;inset:0;z-index:300;align-items:center;justify-content:center;padding:24px;background-color:#040c09;background-image:radial-gradient(760px 520px at 50% 0%, rgba(16,185,129,.26), rgba(4,12,9,0) 66%)">
   <div style="width:100%;max-width:320px;text-align:center">
     <div style="width:64px;height:64px;margin:0 auto 18px;border-radius:20px;border:1px solid rgba(52,211,153,.5);background:rgba(6,78,59,.5);display:flex;align-items:center;justify-content:center;font-size:26px">🔒</div>
     <h2 id="lockTitle" style="margin:0;font-size:19px;font-weight:800;color:#fff"></h2>
     <p id="lockSub" style="margin:8px 0 0;font-size:12.5px;line-height:1.55;color:#94a3b8"></p>
     <div id="pinBox" style="margin-top:18px;display:none">
-      <input id="pinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" style="width:100%;box-sizing:border-box;text-align:center;letter-spacing:.5em;font-size:24px;padding:12px 0 12px 14px;border-radius:16px;background:rgba(0,0,0,.6);border:1px solid #065f46;color:#6ee7b7;outline:none">
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••" style="width:100%;box-sizing:border-box;text-align:center;letter-spacing:.5em;font-size:24px;padding:12px 0 12px 14px;border-radius:16px;background:rgba(0,0,0,.6);border:1px solid #065f46;color:#6ee7b7;outline:none">
       <p id="pinErr" style="margin:8px 0 0;font-size:11.5px;color:#f87171;display:none"></p>
     </div>
     <button id="unlockBtn" data-ms-click="spUnlock()" style="margin-top:16px;width:100%;padding:13px;border:0;border-radius:16px;background:#10b981;color:#04140d;font-weight:800;font-size:14px;cursor:pointer"></button>
@@ -8003,7 +8026,7 @@ document.addEventListener('DOMContentLoaded',function(){
     var inp=$('pinInput'),pin=(inp&&inp.value?inp.value:'').replace(/\D/g,'');
     var wait=lockWait();
     if(mode!=='set' && wait>0){var er=$('pinErr');if(er){er.textContent=txt('sec.rateLimited').replace('{s}',wait);er.style.display='block';}return;}
-    if(pin.length!==4){if(mode!=='set')lockFail();pinErr();return;}
+    if((mode==='set' && (pin.length<6||pin.length>8)) || (mode!=='set' && (pin.length<4||pin.length>8))){if(mode!=='set')lockFail();pinErr();return;}
     pinBusy=true;
     try {
       if(!crypto.subtle)throw new Error('secure-context');
@@ -8142,7 +8165,7 @@ document.addEventListener('DOMContentLoaded',function(){
 
     var hiddenAt = 0;
     document.addEventListener('visibilitychange', function () {
-      if (document.hidden) { hiddenAt = Date.now(); return; }
+      if (document.hidden) { hiddenAt=Date.now();if(lockOn())showLock('unlock');return; }
       if (lockOn() && hiddenAt && (Date.now() - hiddenAt) > 60000) showLock('unlock');
     });
   }
@@ -8168,5 +8191,95 @@ window.setTimeout(function(){
 
 </script>
 
+
+
+
+
+
+
+
+
+
+<style id="mesai-update-style">#mesai-update[hidden]{display:none!important}
+#mesai-update{position:fixed;bottom:max(82px,env(safe-area-inset-bottom));left:12px;right:12px;margin:auto;max-width:420px;z-index:10000;box-sizing:border-box;background:#06251b;color:#eafff5;border:1px solid #34d399;border-radius:18px;padding:16px;box-shadow:0 12px 36px #0009;font:14px/1.5 system-ui,sans-serif}
+#mesai-update p{margin:0 0 12px}
+#mesai-update div{display:flex;gap:10px;flex-wrap:wrap}
+#mesai-update button{font:600 14px system-ui,sans-serif;border:1px solid #34d399;border-radius:10px;padding:10px 14px;cursor:pointer;background:#34d399;color:#042015}
+#mesai-update button+button{background:transparent;color:#d5eee3}
+#mesai-update button:focus-visible{outline:3px solid #fbbf24;outline-offset:3px}
+#mesai-update button:disabled{opacity:.6;cursor:wait}
+</style>
+<script id="mesai-update-client">/* External module; no analytics and no personal-data transmission. */
+(() => {
+  'use strict';
+  if (!('serviceWorker' in navigator) || !window.isSecureContext || location.protocol === 'file:') return;
+  const base = new URL('./', location.href);
+  let registration, approved = false, changed = false, hadController = !!navigator.serviceWorker.controller;
+  let checking = false, lastCheck = 0;
+  const bar = document.createElement('aside');
+  bar.id = 'mesai-update'; bar.hidden = true;
+  bar.setAttribute('aria-label', 'Uygulama güncellemesi');
+  const text = document.createElement('p'); text.setAttribute('role', 'status');
+  const actions = document.createElement('div');
+  const apply = document.createElement('button'); apply.type = 'button'; apply.textContent = 'Güncelle';
+  const later = document.createElement('button'); later.type = 'button'; later.textContent = 'Daha sonra';
+  actions.append(apply, later); bar.append(text, actions); document.body.append(bar);
+  function offer() {
+    text.textContent = changed ? 'Yeni sürüm etkin. Kaydettiğiniz kayıtlar korunarak sayfa yenilenecek.' : 'Güncelleme hazır. Kayıtlarınız korunur; uygulamayı silmeniz gerekmez.';
+    apply.textContent = changed ? 'Yenile' : 'Güncelle';
+    apply.disabled = false; bar.hidden = false;
+  }
+  later.addEventListener('click', () => {bar.hidden = true;});
+  apply.addEventListener('click', () => {
+    if (!changed && !registration?.waiting) return;
+    if (!window.confirm('Önce açık formlardaki değişikliklerinizi kaydedin. Kaydedilmemiş girişler yenilemede kaybolabilir. Kaydedilmiş maaş ve vardiya kayıtları silinmez. Şimdi güncellensin mi?')) return;
+    approved = true; apply.disabled = true;
+    text.textContent = 'Yeni sürüm açılıyor…';
+    if (changed) { location.reload(); return; }
+    registration.waiting.postMessage({type: 'MESAI_ACTIVATE'});
+    setTimeout(() => {
+      if (!changed) { approved = false; text.textContent = 'Güncelleme henüz tamamlanmadı. Tekrar deneyebilirsiniz.'; apply.disabled = false; }
+    }, 12000);
+  });
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController) { hadController = true; return; } // first installation never reloads mid-form
+    changed = true;
+    if (approved) location.reload(); else offer(); // other tabs retain their unsaved forms
+  });
+  function observe(reg) {
+    if (reg.waiting) offer();
+    reg.addEventListener('updatefound', () => {
+      const worker = reg.installing;
+      if (!worker) return;
+      worker.addEventListener('statechange', () => {
+        if (worker.state === 'installed' && navigator.serviceWorker.controller && reg.waiting) offer();
+      });
+    });
+  }
+  async function check(force = false) {
+    if (!registration || checking || !navigator.onLine || (!force && Date.now() - lastCheck < 60000)) return;
+    checking = true; lastCheck = Date.now();
+    try { await registration.update(); if (registration.waiting || changed) offer(); }
+    catch (_) { /* Offline or failed deploy: keep existing version. */ }
+    finally {checking = false;}
+  }
+  const manual = async () => {
+    await check(true);
+    // update() can finish before installation: observe() will display the ready message later.
+    return !!registration?.waiting;
+  };
+  window.MesaiUpdate = Object.freeze({check: manual});
+  async function start() {
+    try {
+      registration = await navigator.serviceWorker.register(new URL('sw.js', base), {scope: base.pathname, updateViaCache: 'none'});
+      observe(registration); await check(true);
+      setInterval(() => check(), 15 * 60 * 1000);
+      window.addEventListener('online', () => check(true));
+      document.addEventListener('visibilitychange', () => {if (document.visibilityState === 'visible') check();});
+    } catch (_) { /* The app remains usable when registration is unavailable. */ }
+  }
+  if (document.readyState === 'complete') start(); else window.addEventListener('load', start, {once: true});
+})();
+</script>
 </body>
 </html>
