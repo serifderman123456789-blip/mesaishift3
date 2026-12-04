@@ -1,0 +1,24 @@
+{
+  "name": "mesaishift",
+  "version": "3.0.0",
+  "description": "Mesai Shift - Vardiya, Mesai ve Maaş Takip Uygulaması",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve .",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/serifderman123456789-blip/mesaishift3.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/serifderman123456789-blip/mesaishift3/issues"
+  },
+  "homepage": "https://github.com/serifderman123456789-blip/mesaishift3#readme",
+  "dependencies": {
+    "@vercel/speed-insights": "^2.1.1"
+  }
+}
